@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHEF T Admin Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff5f8;
+    color: #333;
+}
+
+header {
+    background: #d63384;
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    margin: 0;
+}
+
+main {
+    padding: 25px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    margin: 18px 0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #ddd;
+}
+
+button {
+    background: #d63384;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #ad2166;
+}
+
+#loading {
+    text-align: center;
+    margin: 100px 20px;
+    font-size: 18px;
+}
+
+#dashboard {
+    display: none;
+}
+
+#message {
+    color: red;
+    text-align: center;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 15px;
+    }
+
+    main {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+    Checking admin access...
+</div>
+
+<div id="dashboard">
+
+    <header>
+        <h2>CHEF T ADMIN</h2>
+        <button id="logout">LOGOUT</button>
+    </header>
+
+    <main>
+
+        <h1>Welcome, Admin!</h1>
+        <p>Manage your CHEF T pastry website here.</p>
+
+        <div class="card">
+            <h3>Product Management</h3>
+            <p>Add, edit and delete your products.</p>
+            <button id="manage-products">
+                Manage Products
+            </button>
+        </div>
+
+        <div class="card">
+            <h3>Orders</h3>
+            <p>View and manage customer orders.</p>
+            <button id="manage-orders">
+                Manage Orders
+            </button>
+        </div>
+
+        <div class="card">
+            <h3>Website Settings</h3>
+            <p>Manage your website information.</p>
+            <button id="website-settings">
+                Website Settings
+            </button>
+        </div>
+
+        <p id="message"></p>
+
+    </main>
+</div>
+
+<script type="module">
+
+import { createClient } from
+"https://esm.sh/@supabase/supabase-js@2";
+
+// SUPABASE CONNECTION
+
+const SUPABASE_URL =
+"https://zjpdaykftzsfvwkddjuh.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_RAjNk_TBcV3GkjXTF-IkjQ_YnKsYV7T";
+
+const ADMIN_EMAIL =
+"oluwatimileyinsamuel2002@gmail.com";
+
+// CONNECT TO SUPABASE
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            storageKey: "chef-t-admin-auth"
+        }
+    }
+);
+
+// CHECK ADMIN LOGIN
+
+async function checkAdmin() {
+
+    const loading =
+        document.getElementById("loading");
+
+    const dashboard =
+        document.getElementById("dashboard");
+
+    try {
+
+        const { data, error } =
+            await supabase.auth.getSession();
+
+        if (error) {
+            throw error;
+        }
+
+        const session = data.session;
+
+        if (!session) {
+
+            loading.textContent =
+                "No login session found. Please log in again.";
+
+            return;
+        }
+
+        const userEmail =
+            (session.user.email || "")
+            .trim()
+            .toLowerCase();
+console.log("Logged-in email:", userEmail);
+console.log("Admin email:", ADMIN_EMAIL);
+        if (userEmail !== ADMIN_EMAIL.toLowerCase()) {
+
+            loading.textContent =
+                "Access denied. This account is not the admin account.";
+
+            await supabase.auth.signOut();
+
+            return;
+        }
+
+        // SHOW DASHBOARD
+
+        loading.style.display = "none";
+        dashboard.style.display = "block";
+
+    } catch (error) {
+
+        loading.textContent =
+            "Error: " + error.message;
+
+        console.error(error);
+    }
+}
+
+// LOGOUT
+
+document.getElementById("logout")
+.addEventListener("click", async function() {
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    window.location.replace("./admin.html");
+
+});
+
+
+// PRODUCT MANAGEMENT
+
+document.getElementById("manage-products")
+.addEventListener("click", async function () {
+
+    const { data: products, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("id", { ascending: true });
+
+    if (error) {
+        alert("Error loading products: " + error.message);
+        return;
+    }
+
+    let choice = prompt(
+        "CHEF T PRODUCT MANAGEMENT\n\n" +
+        "1. View Products\n" +
+        "2. Add Product\n" +
+        "3. Edit Product\n" +
+        "4. Delete Product\n\n" +
+        "Enter 1, 2, 3 or 4:"
+    );
+
+    if (choice === "1") {
+        if (!products.length) {
+            alert("No products found.");
+            return;
+        }
+
+        alert(products.map(p =>
+            "ID: " + p.id +
+            "\nName: " + p.product_name +
+            "\nPrice: ₦" + p.price +
+            "\nCategory: " + (p.category || "")
+        ).join("\n\n"));
+
+    } else if (choice === "2") {
+
+        const name = prompt("Enter product name:");
+        if (!name || !name.trim()) return;
+
+        const price = Number(prompt("Enter product price:"));
+        if (!Number.isFinite(price) || price <= 0) {
+            alert("Enter a valid price.");
+            return;
+        }
+
+        const description = prompt("Enter product description:") || "";
+        const image_url = prompt("Enter product image URL:") || "";
+        const category = prompt("Enter product category:") || "";
+
+        const { error } = await supabase
+            .from("products")
+            .insert([{
+                product_name: name.trim(),
+                price: price,
+                description,
+                image_url,
+                category,
+                is_available: true
+            }]);
+
+        if (error) {
+            alert("Could not add product: " + error.message);
+        } else {
+            alert("Product added successfully!");
+        }
+
+    } else if (choice === "3") {
+
+        const id = Number(prompt("Enter the ID of the product to edit:"));
+        const product = products.find(p => p.id === id);
+
+        if (!product) {
+            alert("Product not found.");
+            return;
+        }
+
+        const name = prompt("Product name:", product.product_name);
+        if (!name || !name.trim()) return;
+
+        const price = Number(prompt("Product price:", product.price));
+        if (!Number.isFinite(price) || price <= 0) {
+            alert("Enter a valid price.");
+            return;
+        }
+
+        const description = prompt("Description:", product.description || "") || "";
+        const image_url = prompt("Image URL:", product.image_url || "") || "";
+        const category = prompt("Category:", product.category || "") || "";
+
+        const { error } = await supabase
+            .from("products")
+            .update({
+                product_name: name.trim(),
+                price,
+                description,
+                image_url,
+                category
+            })
+            .eq("id", id);
+
+        if (error) {
+            alert("Update failed: " + error.message);
+        } else {
+            alert("Product updated successfully!");
+        }
+
+    } else if (choice === "4") {
+
+        const id = Number(prompt("Enter the ID of the product to delete:"));
+        const product = products.find(p => p.id === id);
+
+        if (!product) {
+            alert("Product not found.");
+            return;
+        }
+
+        if (!confirm("Delete " + product.product_name + "?")) return;
+
+        const { error } = await supabase
+            .from("products")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+            alert("Delete failed: " + error.message);
+        } else {
+            alert("Product deleted successfully!");
+        }
+    }
+});
+
+
+
+// ORDERS
+document.getElementById("manage-orders")
+.addEventListener("click", async function () {
+
+    const { data: orders, error } = await supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        alert("Could not load orders: " + error.message);
+        return;
+    }
+
+    if (!orders || orders.length === 0) {
+        alert("There are no customer orders yet.");
+        return;
+    }
+
+    let message = "CUSTOMER ORDERS\n\n";
+
+    orders.forEach(order => {
+        message +=
+            "Order ID: " + order.id + "\n" +
+            "Customer: " + order.customer_name + "\n" +
+            "Phone: " + order.customer_phone + "\n" +
+            "Address: " + (order.delivery_address || "Not provided") + "\n" +
+            "Items: " + JSON.stringify(order.items) + "\n" +
+            "Total: ₦" + order.total_amount + "\n" +
+            "Status: " + order.status + "\n" +
+            "-------------------------\n";
+    });
+
+    alert(message);
+
+    const orderId = prompt("Enter the Order ID you want to update:");
+
+    if (!orderId) return;
+
+    const selectedOrder = orders.find(
+        order => String(order.id) === orderId.trim()
+    );
+
+    if (!selectedOrder) {
+        alert("Order ID not found.");
+        return;
+    }
+
+   const enteredStatus = prompt(
+    "Enter the new status:\nPending\nProcessing\nCompleted\nCancelled",
+    selectedOrder.status
+);
+
+if (enteredStatus === null) return;
+
+const statusMap = {
+    "pending": "Pending",
+    "processing": "Processing",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "canceled": "Cancelled"
+};
+
+const newStatus = statusMap[enteredStatus.trim().toLowerCase()];
+
+if (!newStatus) {
+    alert("Invalid status. Please enter Pending, Processing, Completed or Cancelled.");
+    return;
+}
+
+    const { error: updateError } = await supabase
+        .from("orders")
+        .update({ status: newStatus })
+        .eq("id", orderId.trim());
+
+    if (updateError) {
+        alert("Update failed: " + updateError.message);
+    } else {
+        alert("Order status updated successfully!");
+    }
+});
+
+
+// WEBSITE SETTINGS
+
+document.getElementById("website-settings")
+.addEventListener("click", async function() {
+
+    const { data: settings, error } = await supabase
+        .from("website_settings")
+        .select("*")
+        .eq("id", 1)
+        .single();
+
+    if (error) {
+        alert("Could not load settings: " + error.message);
+        return;
+    }
+
+    const businessName = prompt("Business Name:", settings.business_name);
+    if (businessName === null) return;
+
+    const tagline = prompt("Business Tagline:", settings.tagline);
+    if (tagline === null) return;
+
+    const whatsapp = prompt("WhatsApp Number:", settings.whatsapp_number);
+    if (whatsapp === null) return;
+
+    const phone = prompt("Calling Number:", settings.phone_number);
+    if (phone === null) return;
+
+    const location = prompt("Business Location:", settings.business_location);
+    if (location === null) return;
+
+    const { error: updateError } = await supabase
+        .from("website_settings")
+        .update({
+            business_name: businessName,
+            tagline: tagline,
+            whatsapp_number: whatsapp,
+            phone_number: phone,
+            business_location: location,
+            updated_at: new Date().toISOString()
+        })
+        .eq("id", 1);
+
+    if (updateError) {
+        alert("Update failed: " + updateError.message);
+    } else {
+        alert("Website settings updated successfully!");
+    }
+
+});
+
+// START
+
+checkAdmin();
+
+</script>
+
+</body>
+</html>
