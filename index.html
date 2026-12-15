@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.cart-overlay0">
+  <meta name="description" content="CHEF T Pastry Chef - Premium cakes and pastries made with love.">
+  <title> MY NEW WEBSITE NAME</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="#" class="logo">GOD'S <span>OWN.</span></a>
+
+    <nav id="navbar">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#menu">Our Menu</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <button class="cart-button" onclick="toggleCart()">
+      🛒 Cart <span id="cart-count">0</span>
+    </button>
+
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="gold-text">WELCOME TO GOD'S OWN</p>
+        <h1>Making Every Bite<br> <span>Special.</span></h1>
+        <p>Discover delicious cakes and pastries, carefully crafted
+          with passion, creativity and the finest ingredients.</p>
+        <a href="#menu" class="main-button">Explore Our Menu</a>
+      </div>
+    </section>
+
+    <section class="about section" id="about">
+      <div class="about-image">
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=900"
+          alt="Beautiful decorated cake">
+      </div>
+      <div class="about-content">
+        <p class="gold-text">ABOUT US</p>
+        <h2>Welcome to the World of <span> GOD'S OWN</span></h2>
+        <p>
+          CHEF T is a pastry brand dedicated to creating beautiful,
+          delicious and unforgettable cakes and pastries.
+        </p>
+        <p>
+          From everyday treats to special celebrations, every creation
+          is prepared with attention to quality, taste and presentation.
+        </p>
+        <a href="#contact" class="main-button">Contact Us</a>
+      </div>
+    </section>
+
+    <section class="section menu-section" id="menu">
+      <div class="section-heading">
+        <p class="gold-text">OUR COLLECTION</p>
+        <h2>Our <span>Delicious Menu</span></h2>
+        <p>Explore our selection of freshly prepared treats.</p>
+      </div>
+
+      <div class="filters">
+        <button class="filter active" onclick="filterProducts('all',this)">All</button>
+        <button class="filter" onclick="filterProducts('cakes',this)">Cakes</button>
+        <button class="filter" onclick="filterProducts('pastries',this)">Pastries</button>
+      </div>
+
+      <div class="product-grid" id="product-list"></div>
+    </section>
+
+    <section class="special">
+      <div>
+        <p class="gold-text">MADE WITH LOVE</p>
+        <h2>Every Celebration Deserves a Beautiful Cake.</h2>
+        <p>Let CHEF T make your special moments sweeter.</p>
+        <a href="#menu" class="main-button">Order Something Special</a>
+      </div>
+    </section>
+
+    <section class="section gallery-section" id="gallery">
+      <div class="section-heading">
+        <p class="gold-text">OUR CREATIONS</p>
+        <h2>Sweet <span>Gallery</span></h2>
+      </div>
+      <div class="gallery">
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600" alt="Cake">
+        <img src="https://images.unsplash.com/photo-1550617931-e17a7b70dce2?w=600" alt="Pastries">
+        <img src="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=600" alt="Cupcakes">
+        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600" alt="Bread">
+      </div>
+    </section>
+
+    <section class="contact section" id="contact">
+      <div class="section-heading">
+        <p class="gold-text">GET IN TOUCH</p>
+        <h2>Contact <span>GOD'S OWN</span></h2>
+        <p>Have an order or enquiry? We would love to hear from you.</p>
+      </div>
+
+      <div class="contact-details">
+    <p>📞 Phone: 
+        <a href="tel:09068540238">09068540238</a>
+    </p>
+
+   <p>📍 Location: <span id="business-location">Loading...</span></p>
+    <p>💬 WhatsApp: ORDER DIRECTLY FROM GOD'S OWN.</p>
+
+    <a class="main-button"
+       href="https://wa.me/2349071257721"
+       target="_blank">
+       Chat with Us on WhatsApp
+    </a>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="#" class="logo">GOD'S <span>OWN.</span></a>
+    <p>Crafted with Passion. Baked with Love.</p>
+    <p>© <span id="year"></span> CHEF T. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Shopping Cart -->
+  <div class="cart-overlay" id="cart-overlay" onclick="closeCart(event)">
+    <div class="cart-panel" onclick="event.stopPropagation()">
+      <div class="cart-heading">
+        <h2>Your Shopping Cart</h2>
+        <button onclick="toggleCart()">✕</button>
+      </div>
+
+      <div id="cart-items"></div>
+
+     
+<!-- CUSTOMER CHECKOUT FORM -->
+<div id="checkout-form" style="display:none;">
+
+    <h3>Customer Details</h3>
+
+    <input
+        type="text"
+        id="customer-name"
+        placeholder="Full Name"
+        required
+    >
+
+    <input
+        type="tel"
+        id="customer-phone"
+        placeholder="Phone Number"
+        required
+    >
+
+    <textarea
+        id="customer-address"
+        placeholder="Delivery Address"
+        required
+    ></textarea>
+
+    <textarea
+        id="customer-note"
+        placeholder="Additional Instructions (Optional)"
+    ></textarea>
+
+    <button
+        type="button"
+        class="main-button"
+        onclick="sendOrderToWhatsApp()"
+    >
+        Submit Order on WhatsApp
+    </button>
+
+</div>
+
+      <div class="cart-total">
+        <h3>Total: <span id="cart-total">₦0</span></h3>
+        <button class="main-button checkout-button" onclick="checkout()">
+          Order on WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>
